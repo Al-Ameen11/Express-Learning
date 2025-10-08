@@ -12,6 +12,7 @@
   updatedAt Date
 */
 
+import { jwt } from "jsonwebtoken";
 import mongoose , { Schema } from "mongoose";
 
 
@@ -62,6 +63,8 @@ const userSchema = new Schema(
   }
 )
 
+//pre is mongoose hook to pre work middleware
+
 userSchema.pre("save" , async function(next){
 
   if(!this.modified("password")) return next()
@@ -70,9 +73,25 @@ userSchema.pre("save" , async function(next){
     next()
 })
 
+
+// check the normal and encrypted pass
 userSchema.methods.isPasswordCorrect = async function(password){
-  await bcrypt.compare(password, this.password)
+
+  return await bcrypt.compare(password, this.password)
 }
 
+//generate access token for user
+userSchema.methods.genetateAcessToken = function(){
+  // short lived access token
+  jwt.sign({
+    _id : this._id,
+    email: this.email,
+    username: this.username,
+    fullname: this.fullname,
+  },
+  process.env.ACCESS_TOKEN_SECRET,
+  { expiresIn: process.env.ACCESS_TOKEN_EXPIRY}
+)
+}
 
 export const User = mongoose.model("User",userSchema)
