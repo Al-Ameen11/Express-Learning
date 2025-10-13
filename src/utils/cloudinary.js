@@ -1,12 +1,15 @@
 import {v2 as cloudinary} from 'cloudinary'
 import fs from 'fs'
+import dotenv from "dotenv"
+
+dotenv.config()
 
 //configure clouldinary
 cloudinary.config(
   {
-    cloud_name: process.env.CLOULDINARY_CLOUD_NAME,
-    api_key :process.env.CLOULDINARY_CLOUD_NAME,
-    api_secret :process.env.CLOULDINARY_API_SECRET
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key :process.env.CLOUDINARY_API_KEY,
+    api_secret :process.env.CLOUDINARY_API_SECRET
   }
 )
 
@@ -27,9 +30,22 @@ const uploadOnCloudinary = async (localFilePath) => {
     return response
     
   } catch(error){
+     console.log("cloudinary upload error:",error.message)
     fs.unlinkSync(localFilePath)
     return null
   }
 }
 
-export {uploadOnCloudinary}
+const deleteOnCloudinary = async (publicId) =>{
+  try {
+    const result = await cloudinary.uploader.destroy(publicId)
+    console.log("Deleted from clouldinary publicId ",publicId);
+    
+  } catch (error) {
+    console.log("Error deleting from cloudinary",error)
+    return null
+  }
+}
+
+
+export {uploadOnCloudinary, deleteOnCloudinary}

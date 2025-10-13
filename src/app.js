@@ -2,8 +2,6 @@ import express from 'express';
 import cors from 'cors'
 import cookieParser from 'cookie-parser';
 
-
-
 const app = express()
 
 //cors middleware
@@ -22,9 +20,17 @@ app.use(cookieParser())
 
 //import Routes
 import healthcheckRouter from './routes/healthcheck.routes.js'
+import userRouter from "./routes/user.routes.js"
 
 
 //routes
 app.use("/api/v1/healthcheck",healthcheckRouter)
+app.use("/api/v1/users",userRouter)
+
+
+//error middleware
+import { errorHandler } from './middlewares/error.middleware.js';
+
+// app.use(errorHandler)
 
 export default app;
